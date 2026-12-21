@@ -1,13 +1,17 @@
-# Absensi Online — Contoh/Demo
+# Absensi PT BIQTN — Contoh/Demo
 
-Contoh bentuk website absensi untuk PT. Babul Ikhlas Quantum Tech Nusantara.
+Contoh bentuk website absensi PT. Babul Ikhlas Quantum Tech Nusantara.
 UI masih sederhana, akan diubah lebih bagus sesuai arahan Imam.
+Live: https://fourteenjs.github.io/Lokii/
 
 ## Fitur contoh
 - Login karyawan + admin (akun demo tertera di halaman login)
-- Absen masuk/pulang dengan GPS browser + cek radius 100 m dari kantor
-  (0.478987, 101.408666), mode tes lokasi untuk mencoba dari mana saja
-- Foto selfie dari kamera langsung (fallback kamera HP)
+- GPS aktif otomatis (watchPosition): koordinat pengguna, akurasi, dan jarak
+  ke kantor tampil live. Absen hanya bisa disimpan bila jarak <= 25 m dari
+  titik kantor 0.4789727273873235, 101.40861254910422.
+  Mode tes lokasi hanya untuk contoh, berlabel jelas.
+- Foto wajah wajib dari kamera langsung di halaman (getUserMedia).
+  Tidak ada pilihan dari galeri.
 - Jam absen + status telat (lewat 08.00) / pulang cepat (sebelum 16.00),
   jam kerja Senin–Jumat 08.00–16.00 WIB
 - Pengajuan cuti/izin/sakit, admin setujui/tolak

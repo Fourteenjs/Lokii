@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Absensi Online — PT. Babul Ikhlas Quantum Tech Nusantara (CONTOH/DEMO)</title>
+<title>Absensi PT BIQTN (CONTOH/DEMO)</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#1c2733;min-height:100vh}
@@ -58,8 +58,8 @@
 <header>
   <img id="logoImg" alt="Logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2316a34a'/%3E%3Ctext x='50' y='66' font-size='46' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EBI%3C/text%3E%3C/svg%3E">
   <div style="flex:1;min-width:200px">
-    <h1>PT. Babul Ikhlas Quantum Tech Nusantara</h1>
-    <div class="sub">Absensi Online — GPS, Foto Wajah &amp; Jam &middot; Senin–Jumat 08.00–16.00 WIB</div>
+    <h1>Absensi PT BIQTN</h1>
+    <div class="sub">PT. Babul Ikhlas Quantum Tech Nusantara &middot; GPS, Foto Wajah &amp; Jam &middot; Senin–Jumat 08.00–16.00 WIB</div>
   </div>
   <span class="badge">CONTOH / DEMO</span>
 </header>
@@ -69,7 +69,8 @@
 
   <!-- LOGIN -->
   <section id="loginView" class="card" style="max-width:440px;margin:24px auto">
-    <h2>Masuk</h2>
+    <h2>Absensi PT BIQTN</h2>
+    <p class="muted">Masuk untuk absen dengan GPS dan foto kamera langsung.</p>
     <label>Username</label>
     <input id="loginUser" autocomplete="username" placeholder="mis. budi">
     <label>Password</label>
@@ -117,11 +118,11 @@
         <p class="muted" style="margin-top:8px">Terpilih: <strong id="jenisLabel">Masuk</strong>. Telat bila masuk lewat 08.00, pulang cepat bila pulang sebelum 16.00.</p>
 
         <h2 style="margin-top:20px">2. Lokasi GPS</h2>
-        <p class="muted">Kantor: 0.478987, 101.408666 — radius yang diizinkan 100 meter.</p>
-        <label class="switch"><input type="checkbox" id="testMode"> Mode tes lokasi (anggap berada di kantor, untuk mencoba dari mana saja)</label>
+        <p class="muted">Kantor: 0.4789727273873235, 101.40861254910422 — absen hanya bisa bila jarakmu <strong>maksimal 25 meter</strong> dari titik kantor. GPS aktif otomatis dan jarak ditampilkan langsung.</p>
+        <label class="switch"><input type="checkbox" id="testMode"> Mode tes lokasi — HANYA untuk contoh (anggap berada di kantor). Mode normal wajib GPS asli dalam 25 m</label>
         <div class="row">
-          <button id="btnGps" class="secondary shrink">Ambil Lokasi GPS</button>
-          <div class="muted" id="gpsInfo">Lokasi belum diambil.</div>
+          <button id="btnGps" class="secondary shrink">Aktifkan / Perbarui GPS</button>
+          <div class="muted" id="gpsInfo">GPS akan aktif otomatis setelah masuk. Izinkan akses lokasi bila diminta browser.</div>
         </div>
 
         <h2 style="margin-top:20px">3. Foto Wajah (Selfie)</h2>
@@ -130,10 +131,7 @@
         <div class="row" style="margin-top:10px">
           <button id="btnCam" class="secondary shrink">Nyalakan Kamera</button>
           <button id="btnSnap" class="shrink hidden">Ambil Foto</button>
-          <label class="shrink" style="margin:0">
-            <span class="muted">atau pakai kamera HP:</span>
-            <input type="file" id="fileCam" accept="image/*" capture="user" style="margin-top:4px">
-          </label>
+          <span class="muted shrink">Foto wajib dari kamera langsung — tidak bisa dari galeri.</span>
         </div>
 
         <div id="absenMsg" class="msg"></div>
@@ -225,7 +223,7 @@
 </main>
 <script>
 "use strict";
-const OFFICE = { lat: 0.478987, lng: 101.408666, radius: 100 };
+const OFFICE = { lat: 0.4789727273873235, lng: 101.40861254910422, radius: 25 };
 const DB_KEY = "absensiDemoDB_v1";
 const SESSION_KEY = "absensiDemoSession_v1";
 
@@ -314,7 +312,7 @@ function doLogin() {
 }
 $("logoutBtn").addEventListener("click", () => {
   me = null; localStorage.removeItem(SESSION_KEY);
-  stopCamera();
+  stopCamera(); stopGpsWatch();
   $("appView").classList.add("hidden");
   $("loginView").classList.remove("hidden");
 });
@@ -329,6 +327,7 @@ function enterApp() {
   $("monthPick").value = today.slice(0, 7);
   $("leaveStart").value = today; $("leaveEnd").value = today;
   renderAll();
+  startGpsWatch();
 }
 
 /* ---------- Tabs ---------- */
@@ -354,30 +353,62 @@ function setJenis(j) {
 $("btnMasuk").addEventListener("click", () => setJenis("masuk"));
 $("btnPulang").addEventListener("click", () => setJenis("pulang"));
 
-$("testMode").addEventListener("change", () => { gps = null; $("gpsInfo").textContent = "Lokasi belum diambil."; });
-$("btnGps").addEventListener("click", () => {
+let gpsWatchId = null;
+function updateSubmitState() {
+  const btn = $("btnSubmitAbsen");
+  const inRadius = gps && (gps.test || gps.distance <= OFFICE.radius);
+  btn.disabled = !inRadius;
+  btn.textContent = inRadius ? "Simpan Absen"
+    : gps ? "Simpan Absen — belum dalam 25 m dari kantor"
+    : "Simpan Absen — menunggu GPS aktif";
+}
+function renderGps() {
+  if (!gps) { updateSubmitState(); return; }
+  if (gps.test) {
+    $("gpsInfo").innerHTML = "<strong>Mode tes (contoh saja):</strong> dianggap berada di kantor (jarak 0 m). Matikan mode tes untuk memakai GPS asli.";
+  } else {
+    const ok = gps.distance <= OFFICE.radius;
+    $("gpsInfo").innerHTML =
+      "Koordinatmu saat ini: " + gps.lat.toFixed(7) + ", " + gps.lng.toFixed(7) +
+      " (akurasi GPS ±" + Math.round(gps.accuracy || 0) + " m)<br>Jarak ke kantor: <strong>" + gps.distance + " m</strong> — " +
+      (ok ? "<span style='color:#166534;font-weight:700'>di dalam 25 m, bisa absen ✓</span>"
+          : "<span style='color:#991b1b;font-weight:700'>belum bisa absen, harus berada dalam 25 m dari kantor</span>");
+  }
+  updateSubmitState();
+}
+function startGpsWatch() {
   if ($("testMode").checked) {
-    gps = { lat: OFFICE.lat, lng: OFFICE.lng, distance: 0, test: true };
-    $("gpsInfo").innerHTML = "<strong>Mode tes:</strong> dianggap berada di kantor (jarak 0 m).";
+    gps = { lat: OFFICE.lat, lng: OFFICE.lng, distance: 0, accuracy: 0, test: true };
+    renderGps();
     return;
   }
-  if (!navigator.geolocation) { $("gpsInfo").textContent = "Browser ini tidak mendukung GPS."; return; }
-  $("gpsInfo").textContent = "Mengambil lokasi… izinkan akses lokasi bila diminta browser.";
-  navigator.geolocation.getCurrentPosition(pos => {
+  if (!navigator.geolocation) {
+    $("gpsInfo").textContent = "Browser ini tidak mendukung GPS. Absen wajib memakai GPS, jadi gunakan browser/HP yang mendukung lokasi.";
+    updateSubmitState();
+    return;
+  }
+  if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+  $("gpsInfo").textContent = "Mengaktifkan GPS… izinkan akses lokasi bila diminta browser.";
+  gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    if ($("testMode").checked) return;
     const { latitude, longitude, accuracy } = pos.coords;
-    const distance = haversine(latitude, longitude, OFFICE.lat, OFFICE.lng);
-    gps = { lat: latitude, lng: longitude, distance, test: false };
-    const ok = distance <= OFFICE.radius;
-    $("gpsInfo").innerHTML =
-      "Lokasi: " + latitude.toFixed(6) + ", " + longitude.toFixed(6) +
-      " (akurasi ±" + Math.round(accuracy) + " m)<br>Jarak ke kantor: <strong>" + distance + " m</strong> — " +
-      (ok ? "<span style='color:#166534;font-weight:700'>di dalam radius 100 m ✓</span>"
-          : "<span style='color:#991b1b;font-weight:700'>di luar radius 100 m, absen akan ditolak</span>");
+    gps = { lat: latitude, lng: longitude, accuracy,
+            distance: haversine(latitude, longitude, OFFICE.lat, OFFICE.lng), test: false };
+    renderGps();
   }, err => {
+    if ($("testMode").checked) return;
     gps = null;
-    $("gpsInfo").textContent = "Gagal mengambil lokasi: " + err.message + ". Pastikan izin lokasi aktif, atau pakai mode tes lokasi.";
-  }, { enableHighAccuracy: true, timeout: 15000 });
-});
+    $("gpsInfo").innerHTML = "<strong>GPS belum aktif:</strong> " + esc(err.message) +
+      ". Aktifkan izin lokasi untuk website ini di browser, lalu tekan Aktifkan / Perbarui GPS. Tanpa GPS dalam 25 m dari kantor, absen tidak bisa disimpan.";
+    updateSubmitState();
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+function stopGpsWatch() {
+  if (gpsWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatchId);
+  gpsWatchId = null;
+}
+$("testMode").addEventListener("change", () => { gps = null; startGpsWatch(); });
+$("btnGps").addEventListener("click", startGpsWatch);
 
 /* Kamera */
 let stream = null;
@@ -390,7 +421,7 @@ $("btnCam").addEventListener("click", async () => {
     $("btnSnap").classList.remove("hidden");
     $("photoPreview").style.display = "none";
   } catch (e) {
-    showMsg("absenMsg", "Kamera tidak bisa dibuka (" + e.message + "). Izinkan kamera di browser, atau pakai tombol kamera HP di samping.", "err");
+    showMsg("absenMsg", "Kamera tidak bisa dibuka (" + e.message + "). Absen wajib foto dari kamera langsung, tidak bisa dari galeri. Aktifkan izin kamera untuk website ini di browser, lalu tekan Nyalakan Kamera lagi.", "err");
   }
 });
 function stopCamera() {
@@ -414,33 +445,13 @@ $("btnSnap").addEventListener("click", () => {
   stopCamera();
   showMsg("absenMsg", "Foto wajah terambil. Lanjut tekan Simpan Absen.", "ok");
 });
-$("fileCam").addEventListener("change", e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 480 / img.width);
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      setPhoto(canvas.toDataURL("image/jpeg", 0.7));
-      showMsg("absenMsg", "Foto wajah terambil. Lanjut tekan Simpan Absen.", "ok");
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
-});
-
 $("btnSubmitAbsen").addEventListener("click", () => {
-  if (!gps) { showMsg("absenMsg", "Ambil lokasi GPS dulu (langkah 2).", "err"); return; }
+  if (!gps) { showMsg("absenMsg", "GPS belum aktif. Aktifkan izin lokasi dan tunggu jarak ke kantor tampil (langkah 2).", "err"); return; }
   if (!gps.test && gps.distance > OFFICE.radius) {
-    showMsg("absenMsg", "Absen ditolak: kamu berada " + gps.distance + " m dari kantor, melebihi radius 100 m. Untuk mencoba dari jauh, aktifkan mode tes lokasi.", "err");
+    showMsg("absenMsg", "Absen ditolak: jarakmu " + gps.distance + " m dari kantor. Absen hanya bisa bila berada dalam 25 m dari titik kantor.", "err");
     return;
   }
-  if (!photoData) { showMsg("absenMsg", "Ambil foto wajah dulu (langkah 3).", "err"); return; }
+  if (!photoData) { showMsg("absenMsg", "Ambil foto wajah dari kamera langsung dulu (langkah 3). Foto dari galeri tidak diterima.", "err"); return; }
   const now = new Date();
   const wib = wibNow();
   const today = dateKey(wib);
@@ -639,6 +650,7 @@ $("btnReset").addEventListener("click", () => {
 
 /* ---------- Mulai ---------- */
 applyLogo();
+updateSubmitState();
 if (me) enterApp();
 </script>
 </body>
