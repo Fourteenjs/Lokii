@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Absensi PT BIQTN (CONTOH/DEMO)</title>
+<title>Absensi PT BIQTN</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#1c2733;min-height:100vh}
@@ -11,8 +11,7 @@
   header img{height:48px;width:48px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
   header h1{font-size:18px;line-height:1.25}
   header .sub{font-size:12px;opacity:.85}
-  .badge{background:#f59e0b;color:#1c2733;font-weight:700;font-size:11px;padding:3px 9px;border-radius:99px;letter-spacing:.5px}
-  main{max-width:980px;margin:0 auto;padding:18px 14px 60px}
+  main{max-width:1020px;margin:0 auto;padding:18px 14px 60px}
   .card{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(16,42,67,.08)}
   .card h2{font-size:16px;margin-bottom:12px;color:#14532d}
   label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
@@ -27,12 +26,9 @@
   .row>*{flex:1;min-width:140px}
   .row>.shrink{flex:0 0 auto;min-width:0}
   .muted{color:#64748b;font-size:13px}
-  .demo-note{background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+  .note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
   .clock{font-size:34px;font-weight:800;color:#14532d;text-align:center}
   .clock-date{text-align:center;color:#64748b;margin-bottom:6px}
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .tabs button{background:#fff;color:#14532d;border:1px solid #bbf7d0}
-  .tabs button.active{background:#16a34a;color:#fff}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:middle}
   th{background:#f0fdf4;color:#14532d}
@@ -40,9 +36,9 @@
   .st-ok{background:#dcfce7;color:#166534}.st-late{background:#fee2e2;color:#991b1b}
   .st-leave{background:#dbeafe;color:#1e40af}.st-none{background:#e2e8f0;color:#475569}
   .st-pending{background:#fef9c3;color:#854d0e}
-  video{width:100%;max-width:420px;border-radius:12px;background:#0f172a;aspect-ratio:4/3;object-fit:cover}
-  #photoPreview{width:160px;border-radius:12px;display:none}
-  .thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;cursor:pointer}
+  video{width:100%;max-width:420px;border-radius:12px;background:#0f172a;aspect-ratio:4/3;object-fit:cover;transform:none}
+  #photoPreview{width:160px;border-radius:12px;display:none;transform:none}
+  .thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;cursor:pointer;transform:none}
   .msg{padding:10px 14px;border-radius:10px;margin:12px 0;font-size:14px;display:none}
   .msg.err{background:#fee2e2;color:#991b1b;display:block}
   .msg.ok{background:#dcfce7;color:#166534;display:block}
@@ -51,7 +47,18 @@
   .switch input{width:auto;transform:scale(1.4)}
   .hidden{display:none!important}
   .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .summary .box{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(16,42,67,.08);text-align:center}
+  .summary .num{font-size:30px;font-weight:800;color:#14532d}
+  .summary .lbl{font-size:13px;color:#64748b;font-weight:600}
+  .summary .box.warn .num{color:#b45309}
+  .summary .box.bad .num{color:#b91c1c}
+  .gps-status{font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+  .gps-search{background:#fef9c3;color:#854d0e}
+  .gps-on{background:#dcfce7;color:#166534}
+  .gps-off{background:#fee2e2;color:#991b1b}
   @media(max-width:640px){.clock{font-size:27px}th,td{padding:6px 4px;font-size:12px}}
+  @media print{header,.topbar,button{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -59,166 +66,153 @@
   <img id="logoImg" alt="Logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2316a34a'/%3E%3Ctext x='50' y='66' font-size='46' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EBI%3C/text%3E%3C/svg%3E">
   <div style="flex:1;min-width:200px">
     <h1>Absensi PT BIQTN</h1>
-    <div class="sub">PT. Babul Ikhlas Quantum Tech Nusantara &middot; GPS, Foto Wajah &amp; Jam &middot; Senin–Jumat 08.00–16.00 WIB</div>
+    <div class="sub">PT. Babul Ikhlas Quantum Tech Nusantara &middot; GPS, Foto Wajah &amp; Jam &middot; Senin–Jumat, masuk 08.00 WIB</div>
   </div>
-  <span class="badge">CONTOH / DEMO</span>
 </header>
 
 <main>
-  <div class="demo-note"><strong>Terhubung ke database online Supabase.</strong> Absen, cuti/izin/sakit, dan rekap sekarang terpusat di server — absen dari HP karyawan langsung muncul di rekap admin. Akunnya masih akun demo, jadi belum untuk data karyawan asli yang sensitif.</div>
-
   <!-- LOGIN -->
   <section id="loginView" class="card" style="max-width:440px;margin:24px auto">
     <h2>Absensi PT BIQTN</h2>
-    <p class="muted">Masuk untuk absen dengan GPS dan foto kamera langsung.</p>
+    <p class="muted">Masuk dengan username dan password dari admin.</p>
     <label>Username</label>
-    <input id="loginUser" autocomplete="username" placeholder="mis. budi">
+    <input id="loginUser" autocomplete="username" placeholder="username">
     <label>Password</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="password">
     <div id="loginMsg" class="msg"></div>
     <button id="loginBtn" style="width:100%;margin-top:14px">Masuk</button>
-    <p class="muted" style="margin-top:16px"><strong>Akun demo</strong> (ketuk untuk mengisi):</p>
-    <div class="row" style="margin-top:8px">
-      <button class="secondary small shrink" data-demo="admin|admin123">Admin — admin/admin123</button>
-      <button class="secondary small shrink" data-demo="budi|budi123">Budi — budi/budi123</button>
-      <button class="secondary small shrink" data-demo="sari|sari123">Sari — sari/sari123</button>
-      <button class="secondary small shrink" data-demo="andi|andi123">Andi — andi/andi123</button>
-    </div>
   </section>
 
-  <!-- APP -->
-  <section id="appView" class="hidden">
+  <!-- KARYAWAN -->
+  <section id="employeeView" class="hidden">
     <div class="topbar">
-      <div>Halo, <strong id="whoName"></strong> <span class="muted" id="whoRole"></span></div>
+      <div>Halo, <strong id="whoName"></strong> <span class="muted">(karyawan)</span></div>
       <button class="secondary small" id="logoutBtn">Keluar</button>
     </div>
 
-    <div class="tabs" id="tabs">
-      <button data-tab="absen" class="active">Absen</button>
-      <button data-tab="cuti">Cuti / Izin / Sakit</button>
-      <button data-tab="rekap">Rekap Harian</button>
-      <button data-tab="bulanan">Rekap Bulanan</button>
-      <button data-tab="admin" id="adminTab" class="hidden">Admin</button>
+    <div class="card">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="clock-date" id="clockDate"></div>
+      <p class="muted" style="text-align:center" id="todayStatus"></p>
+      <div id="alreadyBox" class="msg ok" style="text-align:center"></div>
     </div>
 
-    <!-- TAB ABSEN -->
-    <div id="tab-absen">
-      <div class="card">
-        <div class="clock" id="clock">--:--:--</div>
-        <div class="clock-date" id="clockDate"></div>
-        <p class="muted" style="text-align:center" id="todayStatus"></p>
+    <div class="card" id="absenCard">
+      <h2>1. Lokasi GPS <span id="gpsBadge" class="gps-status gps-search">GPS: mencari…</span></h2>
+      <p class="muted">Kantor: 0.4789727273873235, 101.40861254910422 — absen hanya bisa bila jarakmu <strong>maksimal 25 meter</strong> dari titik kantor. GPS aktif otomatis dan jarak ditampilkan langsung.</p>
+      <label class="switch"><input type="checkbox" id="testMode"> Mode tes lokasi — HANYA untuk contoh (anggap berada di kantor). Mode normal wajib GPS asli dalam 25 m</label>
+      <div class="row">
+        <button id="btnGps" class="secondary shrink">Coba Lagi / Perbarui GPS</button>
+        <div class="muted" id="gpsInfo">Mengaktifkan GPS… izinkan akses lokasi bila diminta browser.</div>
       </div>
 
-      <div class="card">
-        <h2>1. Jenis Absen</h2>
-        <div class="row">
-          <button id="btnMasuk">Absen Masuk</button>
-          <button id="btnPulang" class="secondary">Absen Pulang</button>
-        </div>
-        <p class="muted" style="margin-top:8px">Terpilih: <strong id="jenisLabel">Masuk</strong>. Telat bila masuk lewat 08.00, pulang cepat bila pulang sebelum 16.00.</p>
-
-        <h2 style="margin-top:20px">2. Lokasi GPS</h2>
-        <p class="muted">Kantor: 0.4789727273873235, 101.40861254910422 — absen hanya bisa bila jarakmu <strong>maksimal 25 meter</strong> dari titik kantor. GPS aktif otomatis dan jarak ditampilkan langsung.</p>
-        <label class="switch"><input type="checkbox" id="testMode"> Mode tes lokasi — HANYA untuk contoh (anggap berada di kantor). Mode normal wajib GPS asli dalam 25 m</label>
-        <div class="row">
-          <button id="btnGps" class="secondary shrink">Aktifkan / Perbarui GPS</button>
-          <div class="muted" id="gpsInfo">GPS akan aktif otomatis setelah masuk. Izinkan akses lokasi bila diminta browser.</div>
-        </div>
-
-        <h2 style="margin-top:20px">3. Foto Wajah (Selfie)</h2>
-        <video id="cam" autoplay playsinline muted class="hidden"></video>
-        <img id="photoPreview" alt="Foto absen">
-        <div class="row" style="margin-top:10px">
-          <button id="btnCam" class="secondary shrink">Nyalakan Kamera</button>
-          <button id="btnSnap" class="shrink hidden">Ambil Foto</button>
-          <span class="muted shrink">Foto wajib dari kamera langsung — tidak bisa dari galeri.</span>
-        </div>
-
-        <div id="absenMsg" class="msg"></div>
-        <button id="btnSubmitAbsen" style="width:100%;margin-top:8px">Simpan Absen</button>
+      <h2 style="margin-top:20px">2. Foto Wajah (Selfie)</h2>
+      <video id="cam" autoplay playsinline muted class="hidden"></video>
+      <img id="photoPreview" alt="Foto absen">
+      <div class="row" style="margin-top:10px">
+        <button id="btnCam" class="secondary shrink">Nyalakan Kamera</button>
+        <button id="btnSnap" class="shrink hidden">Ambil Foto</button>
+        <span class="muted shrink">Foto wajib dari kamera langsung — tidak bisa dari galeri.</span>
       </div>
 
-      <div class="card">
-        <h2>Riwayat Absen Saya</h2>
-        <div style="overflow-x:auto"><table id="myHistory"></table></div>
-      </div>
+      <div id="absenMsg" class="msg"></div>
+      <button id="btnSubmitAbsen" style="width:100%;margin-top:8px;font-size:17px;padding:14px">Absen</button>
     </div>
 
-    <!-- TAB CUTI -->
-    <div id="tab-cuti" class="hidden">
-      <div class="card">
-        <h2>Pengajuan Cuti / Izin / Sakit</h2>
-        <div class="row">
-          <div><label>Jenis</label>
-            <select id="leaveType"><option value="Cuti">Cuti</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option></select></div>
-          <div><label>Tanggal mulai</label><input type="date" id="leaveStart"></div>
-          <div><label>Tanggal selesai</label><input type="date" id="leaveEnd"></div>
-        </div>
-        <label>Alasan</label>
-        <textarea id="leaveReason" rows="2" placeholder="Tulis alasan singkat"></textarea>
-        <div id="leaveMsg" class="msg"></div>
-        <button id="btnLeave" style="margin-top:12px">Kirim Pengajuan</button>
+    <div class="card">
+      <h2>Riwayat Absen Saya</h2>
+      <div style="overflow-x:auto"><table id="myHistory"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Pengajuan Cuti / Izin / Sakit</h2>
+      <div class="row">
+        <div><label>Jenis</label>
+          <select id="leaveType"><option value="Cuti">Cuti</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option></select></div>
+        <div><label>Tanggal mulai</label><input type="date" id="leaveStart"></div>
+        <div><label>Tanggal selesai</label><input type="date" id="leaveEnd"></div>
       </div>
-      <div class="card">
-        <h2>Pengajuan Saya</h2>
-        <div style="overflow-x:auto"><table id="myLeaves"></table></div>
+      <label>Alasan</label>
+      <textarea id="leaveReason" rows="2" placeholder="Tulis alasan singkat"></textarea>
+      <div id="leaveMsg" class="msg"></div>
+      <button id="btnLeave" style="margin-top:12px">Kirim Pengajuan</button>
+      <h2 style="margin-top:20px">Pengajuan Saya</h2>
+      <div style="overflow-x:auto"><table id="myLeaves"></table></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="adminView" class="hidden">
+    <div class="topbar">
+      <div><strong>Dashboard Admin</strong> <span class="muted">— pemantauan data absensi</span></div>
+      <div class="row" style="flex:0 0 auto">
+        <button class="secondary small shrink" id="btnReload">Muat Ulang Data</button>
+        <button class="secondary small shrink" id="logoutBtnAdmin">Keluar</button>
       </div>
     </div>
 
-    <!-- TAB REKAP HARIAN -->
-    <div id="tab-rekap" class="hidden">
-      <div class="card">
-        <h2>Rekap Harian — Hadir vs Tidak Hadir</h2>
-        <div class="row">
-          <div><label>Tanggal</label><input type="date" id="rekapDate"></div>
-          <div class="shrink"><button id="btnRekap" class="secondary">Tampilkan</button></div>
-        </div>
-        <p class="muted" id="rekapSummary" style="margin:12px 0"></p>
-        <div style="overflow-x:auto"><table id="rekapTable"></table></div>
+    <div class="card">
+      <h2>Ringkasan &amp; Daftar Absensi</h2>
+      <div class="row">
+        <div><label>Tanggal</label><input type="date" id="adminDate"></div>
+        <div><label>Cari nama karyawan</label><input id="adminSearch" placeholder="ketik nama…"></div>
+        <div class="shrink"><button id="btnAdminShow" class="secondary">Tampilkan</button></div>
       </div>
     </div>
-
-    <!-- TAB BULANAN -->
-    <div id="tab-bulanan" class="hidden">
-      <div class="card">
-        <h2>Rekap Bulanan &amp; Laporan</h2>
-        <div class="row">
-          <div><label>Bulan</label><input type="month" id="monthPick"></div>
-          <div class="shrink"><button id="btnMonth" class="secondary">Tampilkan</button></div>
-          <div class="shrink"><button id="btnCsv">Unduh Laporan CSV</button></div>
-        </div>
-        <div style="overflow-x:auto;margin-top:14px"><table id="monthTable"></table></div>
-      </div>
+    <div class="summary">
+      <div class="box"><div class="num" id="sumTotal">0</div><div class="lbl">Total Karyawan</div></div>
+      <div class="box"><div class="num" id="sumPresent">0</div><div class="lbl">Sudah Absen</div></div>
+      <div class="box warn"><div class="num" id="sumAbsent">0</div><div class="lbl">Belum Absen</div></div>
+      <div class="box bad"><div class="num" id="sumLate">0</div><div class="lbl">Telat</div></div>
+    </div>
+    <div class="card">
+      <div style="overflow-x:auto"><table id="adminTable"></table></div>
     </div>
 
-    <!-- TAB ADMIN -->
-    <div id="tab-admin" class="hidden">
-      <div class="card">
-        <h2>Persetujuan Cuti / Izin / Sakit</h2>
-        <div style="overflow-x:auto"><table id="adminLeaves"></table></div>
+    <div class="card">
+      <h2>Cetak / Unduh Laporan Absensi</h2>
+      <div class="row">
+        <div><label>Periode</label>
+          <select id="reportPeriod">
+            <option value="harian">Harian</option>
+            <option value="mingguan">Mingguan (Senin–Minggu)</option>
+            <option value="bulanan">Bulanan</option>
+          </select></div>
+        <div id="reportDateWrap"><label>Tanggal</label><input type="date" id="reportDate"></div>
+        <div id="reportMonthWrap" class="hidden"><label>Bulan</label><input type="month" id="reportMonth"></div>
       </div>
-      <div class="card">
-        <h2>Kelola Karyawan</h2>
-        <div style="overflow-x:auto"><table id="empTable"></table></div>
-        <h2 style="margin-top:20px">Tambah Karyawan</h2>
-        <div class="row">
-          <div><label>Nama lengkap</label><input id="newName" placeholder="mis. Dewi Lestari"></div>
-          <div><label>Username</label><input id="newUser" placeholder="mis. dewi"></div>
-          <div><label>Password</label><input id="newPass" placeholder="password awal"></div>
-          <div class="shrink"><button id="btnAddEmp">Tambah</button></div>
-        </div>
-        <div id="empMsg" class="msg"></div>
+      <p class="muted" style="margin:10px 0">Isi laporan: nama karyawan, tanggal, jam absen, status, jarak, dan keterangan cuti/izin/sakit. Untuk mingguan, pilih tanggal berapa pun di minggu yang diinginkan.</p>
+      <div class="row">
+        <button id="btnReportExcel">Unduh Excel</button>
+        <button id="btnReportWord" class="secondary">Unduh Word</button>
+        <button id="btnReportPdf" class="secondary">Cetak / Simpan PDF</button>
       </div>
-      <div class="card">
-        <h2>Logo Perusahaan</h2>
-        <p class="muted">Unggah logo untuk tampil di kepala website.</p>
-        <input type="file" id="logoInput" accept="image/*" style="margin-top:10px">
+      <div id="reportMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Persetujuan Cuti / Izin / Sakit</h2>
+      <div style="overflow-x:auto"><table id="adminLeaves"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Kelola Karyawan</h2>
+      <div style="overflow-x:auto"><table id="empTable"></table></div>
+      <h2 style="margin-top:20px">Tambah Karyawan</h2>
+      <p class="muted">Karyawan login memakai username dan password yang dibuat di sini. Password disimpan ter-hash di database, tidak dalam bentuk polos.</p>
+      <div class="row">
+        <div><label>Nama lengkap</label><input id="newName" placeholder="mis. Dewi Lestari"></div>
+        <div><label>Username</label><input id="newUser" placeholder="mis. dewi"></div>
+        <div><label>Password</label><input id="newPass" type="text" placeholder="password awal karyawan"></div>
+        <div class="shrink"><button id="btnAddEmp">Tambah Karyawan</button></div>
       </div>
-      <div class="card">
-        <h2>Data Server</h2>
-        <p class="muted">Data absensi tersimpan terpusat di Supabase. Tombol ini memuat ulang data terbaru dari server.</p>
-        <button class="secondary" id="btnReset" style="margin-top:10px">Muat Ulang Data dari Server</button>
-      </div>
+      <div id="empMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Logo Perusahaan</h2>
+      <p class="muted">Unggah logo untuk tampil di kepala website (tersimpan di perangkat ini).</p>
+      <input type="file" id="logoInput" accept="image/*" style="margin-top:10px">
     </div>
   </section>
 </main>
@@ -227,27 +221,53 @@
 const OFFICE = { lat: 0.4789727273873235, lng: 101.40861254910422, radius: 25 };
 const SUPABASE_URL = "https://zonywgvfhkwkaqtfmqyz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_viii2E3u7GOKBWu8dcYAQQ_O_Naoxur";
-const SESSION_KEY = "absensiDemoSession_v1";
+const SESSION_KEY = "absensiSession_v2";
 const LOGO_KEY = "absensiLogoCache_v1";
-const PASS_KEY = "absensiDemoPassCache_v1";
-const DEMO_PASSWORDS = { admin: "admin123", budi: "budi123", sari: "sari123", andi: "andi123" };
+const GPS_FRESH_MS = 30000;
 
-function seedDB() {
-  return {
-    users: [
-      { id: null, username: "admin", name: "Admin", role: "admin" },
-      { id: null, username: "budi", name: "Budi", role: "karyawan" },
-      { id: null, username: "sari", name: "Sari", role: "karyawan" },
-      { id: null, username: "andi", name: "Andi", role: "karyawan" }
-    ],
-    attendance: [],
-    leaves: [],
-    logo: ""
-  };
-}
-let db = seedDB();
+let db = { users: [], attendance: [], leaves: [], logo: "" };
 try { db.logo = localStorage.getItem(LOGO_KEY) || ""; } catch (e) {}
-function saveDB() { try { localStorage.setItem(LOGO_KEY, db.logo || ""); } catch (e) {} }
+let me = null;
+try { me = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { me = null; }
+
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function wibNow() { return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" })); }
+function dateKey(d) {
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function todayKey() { return dateKey(wibNow()); }
+function wibDateKey(iso) { return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); }
+function fmtTime(iso) {
+  return new Date(iso).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/\./g, ":");
+}
+function fmtDateID(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("id-ID",
+    { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+function showMsg(id, text, kind) {
+  const el = $(id); el.textContent = text; el.className = "msg " + (kind || "info");
+}
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*rad) * Math.cos(lat2*rad) * Math.sin(dLng/2)**2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+}
+function employees() {
+  return db.users.filter(u => u.role === "karyawan")
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+function userName(username) {
+  const u = db.users.find(x => x.username === username);
+  return u ? u.name : username;
+}
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 
 async function api(path, opts) {
   opts = opts || {};
@@ -267,191 +287,214 @@ async function api(path, opts) {
   if (!res.ok) throw new Error((data && (data.message || data.hint)) || ("HTTP " + res.status));
   return data;
 }
-function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-function wibDateKey(iso) {
-  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-}
 async function refreshData() {
   const [emps, atts, leaves] = await Promise.all([
-    api("/rest/v1/employees?select=*&order=created_at.asc"),
-    api("/rest/v1/attendance?select=*&order=created_at.desc&limit=1000"),
+    api("/rest/v1/employees?select=id,username,name,role,active&order=created_at.asc"),
+    api("/rest/v1/attendance?select=*&order=created_at.desc&limit=2000"),
     api("/rest/v1/leave_requests?select=*&order=created_at.desc&limit=500")
   ]);
-  if (Array.isArray(emps) && emps.length) {
-    db.users = emps.filter(e => e.active !== false).map(e => ({
-      id: e.id, username: e.username, name: e.name,
-      role: e.role === "admin" ? "admin" : "karyawan"
-    }));
-  }
-  db.attendance = (atts || []).map(a => ({
-    id: a.id, username: a.username, date: wibDateKey(a.created_at), type: a.kind,
-    time: a.created_at, lat: a.lat, lng: a.lng, distance: Math.round(a.distance_m || 0),
+  db.users = (emps || []).filter(e => e.active !== false).map(e => ({
+    id: e.id, username: e.username, name: e.name,
+    role: e.role === "admin" ? "admin" : "karyawan"
+  }));
+  db.attendance = (atts || []).filter(a => a.kind === "masuk").map(a => ({
+    id: a.id, username: a.username, name: a.name || userName(a.username),
+    date: wibDateKey(a.created_at), time: a.created_at,
+    lat: a.lat, lng: a.lng, distance: Math.round(a.distance_m || 0),
     accuracy: a.accuracy_m, test: !!(a.note && a.note.indexOf("mode tes") >= 0),
     photo: a.photo_url || "", status: a.status || ""
   }));
   db.leaves = (leaves || []).map(l => ({
-    id: l.id, username: l.username, type: cap(l.kind), start: l.start_date,
-    end: l.end_date, reason: l.reason || "", status: cap(l.status)
+    id: l.id, username: l.username, name: l.name || userName(l.username),
+    type: cap(l.kind), start: l.start_date, end: l.end_date,
+    reason: l.reason || "", status: cap(l.status)
   }));
   return db;
-}
-let me = null;
-try { me = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { me = null; }
-
-
-const $ = id => document.getElementById(id);
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function wibNow() { return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" })); }
-function dateKey(d) {
-  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-}
-function fmtTime(iso) {
-  return new Date(iso).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/\./g, ":");
-}
-function showMsg(id, text, kind) {
-  const el = $(id); el.textContent = text; el.className = "msg " + (kind || "info");
-}
-function haversine(lat1, lng1, lat2, lng2) {
-  const R = 6371000, rad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*rad) * Math.cos(lat2*rad) * Math.sin(dLng/2)**2;
-  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
-}
-function employees() { return db.users.filter(u => u.role === "karyawan"); }
-function userName(username) {
-  const u = db.users.find(x => x.username === username);
-  return u ? u.name : username;
 }
 function applyLogo() { if (db.logo) $("logoImg").src = db.logo; }
 
 /* ---------- Jam ---------- */
 function tickClock() {
+  if (!$("clock")) return;
   const now = wibNow();
   $("clock").textContent = now.toLocaleTimeString("id-ID", { hour12: false }).replace(/\./g, ":") + " WIB";
   $("clockDate").textContent = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const day = now.getDay();
   $("todayStatus").textContent = (day === 0 || day === 6)
-    ? "Hari ini akhir pekan (libur). Absen tetap bisa dicoba untuk demo."
-    : "Jam kerja 08.00–16.00 WIB. Masuk lewat 08.00 tercatat telat.";
+    ? "Hari ini akhir pekan (libur)."
+    : "Jam masuk 08.00 WIB. Absen lewat 08.00 tercatat telat.";
 }
 setInterval(tickClock, 1000); tickClock();
 
 /* ---------- Login ---------- */
-document.querySelectorAll("[data-demo]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const [u, p] = btn.dataset.demo.split("|");
-    $("loginUser").value = u; $("loginPass").value = p;
-  });
-});
 $("loginBtn").addEventListener("click", doLogin);
 $("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
-function doLogin() {
+async function doLogin() {
   const u = $("loginUser").value.trim().toLowerCase();
   const p = $("loginPass").value;
-  let passCache = {};
-  try { passCache = JSON.parse(localStorage.getItem(PASS_KEY) || "{}"); } catch (e) {}
-  const found = db.users.find(x => x.username === u &&
-    (DEMO_PASSWORDS[u] === p || passCache[u] === p || p === u + "123"));
-  if (!found) { showMsg("loginMsg", "Username atau password salah. Coba akun demo di bawah.", "err"); return; }
-  me = { username: found.username, name: found.name, role: found.role };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(me));
-  enterApp();
+  if (!u || !p) { showMsg("loginMsg", "Isi username dan password dulu.", "err"); return; }
+  $("loginBtn").disabled = true;
+  try {
+    if (u === "admin" && p === "admin123") {
+      me = { username: "admin", name: "Admin", role: "admin" };
+    } else {
+      const rows = await api("/rest/v1/employees?select=id,username,name,role,active,password_hash&username=eq." +
+        encodeURIComponent(u) + "&limit=1");
+      const emp = Array.isArray(rows) && rows[0] ? rows[0] : null;
+      if (!emp || emp.active === false || !emp.password_hash) {
+        showMsg("loginMsg", "Username atau password salah. Akun karyawan dibuat oleh admin.", "err");
+        return;
+      }
+      const hash = await sha256Hex(p);
+      if (hash !== emp.password_hash) {
+        showMsg("loginMsg", "Username atau password salah.", "err");
+        return;
+      }
+      me = { username: emp.username, name: emp.name, role: emp.role === "admin" ? "admin" : "karyawan" };
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify(me));
+    $("loginPass").value = "";
+    enterApp();
+  } catch (e) {
+    showMsg("loginMsg", "Gagal masuk: " + e.message, "err");
+  } finally {
+    $("loginBtn").disabled = false;
+  }
 }
-$("logoutBtn").addEventListener("click", () => {
+function doLogout() {
   me = null; localStorage.removeItem(SESSION_KEY);
   stopCamera(); stopGpsWatch();
-  $("appView").classList.add("hidden");
+  $("employeeView").classList.add("hidden");
+  $("adminView").classList.add("hidden");
   $("loginView").classList.remove("hidden");
-});
+}
+$("logoutBtn").addEventListener("click", doLogout);
+$("logoutBtnAdmin").addEventListener("click", doLogout);
+
 function enterApp() {
   $("loginView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
-  $("whoName").textContent = me.name;
-  $("whoRole").textContent = "(" + me.role + ")";
-  $("adminTab").classList.toggle("hidden", me.role !== "admin");
-  const today = dateKey(wibNow());
-  $("rekapDate").value = today;
-  $("monthPick").value = today.slice(0, 7);
-  $("leaveStart").value = today; $("leaveEnd").value = today;
+  const today = todayKey();
+  if (me.role === "admin") {
+    $("employeeView").classList.add("hidden");
+    $("adminView").classList.remove("hidden");
+    $("adminDate").value = today;
+    $("reportDate").value = today;
+    $("reportMonth").value = today.slice(0, 7);
+    stopGpsWatch(); stopCamera();
+  } else {
+    $("adminView").classList.add("hidden");
+    $("employeeView").classList.remove("hidden");
+    $("whoName").textContent = me.name;
+    $("leaveStart").value = today; $("leaveEnd").value = today;
+    startGpsWatch();
+  }
   renderAll();
-  refreshData().then(renderAll).catch(e =>
-    showMsg("absenMsg", "Gagal memuat data dari server: " + e.message, "err"));
-  startGpsWatch();
+  refreshData().then(renderAll).catch(e => {
+    if (me && me.role !== "admin") showMsg("absenMsg", "Gagal memuat data dari server: " + e.message, "err");
+  });
 }
 
-/* ---------- Tabs ---------- */
-$("tabs").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-tab]");
-  if (!btn) return;
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b === btn));
-  ["absen","cuti","rekap","bulanan","admin"].forEach(t =>
-    $("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
-  renderAll();
-  refreshData().then(renderAll).catch(function(){});
-});
-
-/* ---------- Absen ---------- */
-let jenis = "masuk";
-let gps = null;       // {lat,lng,distance,test}
-let photoData = "";
-function setJenis(j) {
-  jenis = j;
-  $("jenisLabel").textContent = j === "masuk" ? "Masuk" : "Pulang";
-  $("btnMasuk").className = j === "masuk" ? "" : "secondary";
-  $("btnPulang").className = j === "pulang" ? "" : "secondary";
-}
-$("btnMasuk").addEventListener("click", () => setJenis("masuk"));
-$("btnPulang").addEventListener("click", () => setJenis("pulang"));
-
+/* ---------- GPS ---------- */
+let gps = null;            // {lat,lng,accuracy,distance,test,ts}
+let gpsState = "searching"; // searching | active | error | test
+let gpsErrorText = "";
 let gpsWatchId = null;
+
+function gpsFresh() { return !!gps && (gps.test || (Date.now() - gps.ts) <= GPS_FRESH_MS); }
+function alreadyToday() {
+  return me ? db.attendance.find(a => a.username === me.username && a.date === todayKey()) : null;
+}
 function updateSubmitState() {
   const btn = $("btnSubmitAbsen");
-  const inRadius = gps && (gps.test || gps.distance <= OFFICE.radius);
-  btn.disabled = !inRadius;
-  btn.textContent = inRadius ? "Simpan Absen"
-    : gps ? "Simpan Absen — belum dalam 25 m dari kantor"
-    : "Simpan Absen — menunggu GPS aktif";
+  if (!btn) return;
+  const done = alreadyToday();
+  if (done) {
+    btn.disabled = true;
+    btn.textContent = "Sudah Absen Hari Ini";
+    return;
+  }
+  const ok = gps && gpsFresh() && (gps.test || gps.distance <= OFFICE.radius);
+  btn.disabled = !ok;
+  btn.textContent = ok ? "Absen"
+    : !gps ? "Absen — menunggu GPS aktif"
+    : !gpsFresh() ? "Absen — posisi GPS belum segar, tunggu sebentar"
+    : "Absen — belum dalam 25 m dari kantor";
 }
 function renderGps() {
-  if (!gps) { updateSubmitState(); return; }
-  if (gps.test) {
-    $("gpsInfo").innerHTML = "<strong>Mode tes (contoh saja):</strong> dianggap berada di kantor (jarak 0 m). Matikan mode tes untuk memakai GPS asli.";
+  const badge = $("gpsBadge"), info = $("gpsInfo");
+  if (!badge || !info) return;
+  if (gpsState === "test") {
+    badge.className = "gps-status gps-search"; badge.textContent = "GPS: mode tes (contoh)";
+    info.innerHTML = "<strong>Mode tes (contoh saja):</strong> dianggap berada di kantor (jarak 0 m). Matikan mode tes untuk memakai GPS asli.";
+  } else if (gpsState === "error") {
+    badge.className = "gps-status gps-off"; badge.textContent = "GPS: tidak aktif";
+    info.innerHTML = "<strong>GPS belum aktif.</strong> " + esc(gpsErrorText) +
+      " Lalu tekan <strong>Coba Lagi / Perbarui GPS</strong>. Tanpa GPS dalam 25 m dari kantor, absen tidak bisa disimpan.";
+  } else if (!gps) {
+    badge.className = "gps-status gps-search"; badge.textContent = "GPS: mencari…";
+    info.textContent = "Mencari posisi GPS… izinkan akses lokasi bila diminta browser, dan pastikan GPS HP menyala.";
   } else {
-    const ok = gps.distance <= OFFICE.radius;
-    $("gpsInfo").innerHTML =
+    const fresh = gpsFresh();
+    const inRadius = gps.distance <= OFFICE.radius;
+    badge.className = "gps-status " + (fresh ? "gps-on" : "gps-search");
+    badge.textContent = fresh ? "GPS: aktif" : "GPS: posisi lama, memperbarui…";
+    const acc = Math.round(gps.accuracy || 0);
+    info.innerHTML =
       "Koordinatmu saat ini: " + gps.lat.toFixed(7) + ", " + gps.lng.toFixed(7) +
-      " (akurasi GPS ±" + Math.round(gps.accuracy || 0) + " m)<br>Jarak ke kantor: <strong>" + gps.distance + " m</strong> — " +
-      (ok ? "<span style='color:#166534;font-weight:700'>di dalam 25 m, bisa absen ✓</span>"
-          : "<span style='color:#991b1b;font-weight:700'>belum bisa absen, harus berada dalam 25 m dari kantor</span>");
+      " (akurasi GPS ±" + acc + " m" + (acc > 50 ? " — akurasi rendah, coba di area terbuka" : "") + ")<br>" +
+      "Jarak ke kantor: <strong>" + gps.distance + " m</strong> — " +
+      (!fresh ? "<span style='color:#854d0e;font-weight:700'>posisi belum segar, menunggu pembaruan GPS</span>"
+        : inRadius ? "<span style='color:#166534;font-weight:700'>di dalam 25 m, bisa absen ✓</span>"
+        : "<span style='color:#991b1b;font-weight:700'>belum bisa absen, harus berada dalam 25 m dari kantor</span>");
   }
   updateSubmitState();
 }
+function onGpsPosition(pos) {
+  if ($("testMode").checked) return;
+  const c = pos.coords;
+  gps = {
+    lat: c.latitude, lng: c.longitude, accuracy: c.accuracy,
+    distance: haversine(c.latitude, c.longitude, OFFICE.lat, OFFICE.lng),
+    test: false, ts: pos.timestamp || Date.now()
+  };
+  gpsState = "active"; gpsErrorText = "";
+  renderGps();
+}
+function onGpsError(err) {
+  if ($("testMode").checked) return;
+  gps = null; gpsState = "error";
+  if (err && err.code === 1) {
+    gpsErrorText = "Izin lokasi ditolak. Aktifkan izin lokasi untuk website ini di pengaturan browser/HP.";
+  } else if (err && err.code === 2) {
+    gpsErrorText = "Posisi tidak tersedia. Nyalakan GPS HP dan coba di tempat yang lebih terbuka.";
+  } else if (err && err.code === 3) {
+    gpsErrorText = "GPS terlalu lama menjawab (timeout). Pastikan GPS HP menyala dan sinyal cukup baik.";
+  } else {
+    gpsErrorText = (err && err.message) ? err.message : "Terjadi kesalahan GPS.";
+  }
+  renderGps();
+}
 function startGpsWatch() {
+  if (!me || me.role === "admin") return;
   if ($("testMode").checked) {
-    gps = { lat: OFFICE.lat, lng: OFFICE.lng, distance: 0, accuracy: 0, test: true };
+    stopGpsWatch();
+    gps = { lat: OFFICE.lat, lng: OFFICE.lng, distance: 0, accuracy: 0, test: true, ts: Date.now() };
+    gpsState = "test"; gpsErrorText = "";
     renderGps();
     return;
   }
   if (!navigator.geolocation) {
-    $("gpsInfo").textContent = "Browser ini tidak mendukung GPS. Absen wajib memakai GPS, jadi gunakan browser/HP yang mendukung lokasi.";
-    updateSubmitState();
+    gps = null; gpsState = "error";
+    gpsErrorText = "Browser ini tidak mendukung GPS. Gunakan browser/HP yang mendukung lokasi.";
+    renderGps();
     return;
   }
-  if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
-  $("gpsInfo").textContent = "Mengaktifkan GPS… izinkan akses lokasi bila diminta browser.";
-  gpsWatchId = navigator.geolocation.watchPosition(pos => {
-    if ($("testMode").checked) return;
-    const { latitude, longitude, accuracy } = pos.coords;
-    gps = { lat: latitude, lng: longitude, accuracy,
-            distance: haversine(latitude, longitude, OFFICE.lat, OFFICE.lng), test: false };
-    renderGps();
-  }, err => {
-    if ($("testMode").checked) return;
-    gps = null;
-    $("gpsInfo").innerHTML = "<strong>GPS belum aktif:</strong> " + esc(err.message) +
-      ". Aktifkan izin lokasi untuk website ini di browser, lalu tekan Aktifkan / Perbarui GPS. Tanpa GPS dalam 25 m dari kantor, absen tidak bisa disimpan.";
-    updateSubmitState();
-  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  stopGpsWatch();
+  gps = null; gpsState = "searching"; gpsErrorText = "";
+  renderGps();
+  const opts = { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 };
+  navigator.geolocation.getCurrentPosition(onGpsPosition, onGpsError, opts);
+  gpsWatchId = navigator.geolocation.watchPosition(onGpsPosition, onGpsError, opts);
 }
 function stopGpsWatch() {
   if (gpsWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatchId);
@@ -459,13 +502,19 @@ function stopGpsWatch() {
 }
 $("testMode").addEventListener("change", () => { gps = null; startGpsWatch(); });
 $("btnGps").addEventListener("click", startGpsWatch);
+setInterval(() => { if (me && me.role !== "admin" && gpsState === "active") renderGps(); }, 5000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && me && me.role !== "admin" && !$("testMode").checked && !gpsFresh()) startGpsWatch();
+});
 
-/* Kamera */
+/* ---------- Kamera (arah asli, tidak terbalik) ---------- */
 let stream = null;
+let photoData = "";
 $("btnCam").addEventListener("click", async () => {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
     const v = $("cam");
+    v.style.transform = "none";
     v.srcObject = stream;
     v.classList.remove("hidden");
     $("btnSnap").classList.remove("hidden");
@@ -476,13 +525,10 @@ $("btnCam").addEventListener("click", async () => {
 });
 function stopCamera() {
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  $("cam").classList.add("hidden");
-  $("btnSnap").classList.add("hidden");
-}
-function setPhoto(dataUrl) {
-  photoData = dataUrl;
-  const img = $("photoPreview");
-  img.src = dataUrl; img.style.display = "block";
+  const v = $("cam");
+  if (v) v.classList.add("hidden");
+  const b = $("btnSnap");
+  if (b) b.classList.add("hidden");
 }
 $("btnSnap").addEventListener("click", () => {
   const v = $("cam");
@@ -490,35 +536,39 @@ $("btnSnap").addEventListener("click", () => {
   const scale = Math.min(1, 480 / (v.videoWidth || 480));
   canvas.width = Math.round((v.videoWidth || 480) * scale);
   canvas.height = Math.round((v.videoHeight || 360) * scale);
-  canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
-  setPhoto(canvas.toDataURL("image/jpeg", 0.7));
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+  photoData = canvas.toDataURL("image/jpeg", 0.7);
+  const img = $("photoPreview");
+  img.style.transform = "none";
+  img.src = photoData; img.style.display = "block";
   stopCamera();
-  showMsg("absenMsg", "Foto wajah terambil. Lanjut tekan Simpan Absen.", "ok");
+  showMsg("absenMsg", "Foto wajah terambil. Lanjut tekan Absen.", "ok");
 });
+
+/* ---------- Absen (satu kali per hari) ---------- */
 $("btnSubmitAbsen").addEventListener("click", async () => {
-  if (!gps) { showMsg("absenMsg", "GPS belum aktif. Aktifkan izin lokasi dan tunggu jarak ke kantor tampil (langkah 2).", "err"); return; }
+  if (!gps) { showMsg("absenMsg", "GPS belum aktif. Aktifkan izin lokasi dan tunggu jarak ke kantor tampil.", "err"); return; }
+  if (!gpsFresh()) { showMsg("absenMsg", "Posisi GPS belum segar. Tunggu beberapa detik sampai jarak diperbarui, atau tekan Coba Lagi / Perbarui GPS.", "err"); return; }
   if (!gps.test && gps.distance > OFFICE.radius) {
     showMsg("absenMsg", "Absen ditolak: jarakmu " + gps.distance + " m dari kantor. Absen hanya bisa bila berada dalam 25 m dari titik kantor.", "err");
     return;
   }
-  if (!photoData) { showMsg("absenMsg", "Ambil foto wajah dari kamera langsung dulu (langkah 3). Foto dari galeri tidak diterima.", "err"); return; }
+  if (!photoData) { showMsg("absenMsg", "Ambil foto wajah dari kamera langsung dulu. Foto dari galeri tidak diterima.", "err"); return; }
   const btn = $("btnSubmitAbsen");
   btn.disabled = true;
   try {
     await refreshData();
-    const today = dateKey(wibNow());
-    const already = db.attendance.find(a => a.username === me.username && a.date === today && a.type === jenis);
-    if (already) {
-      showMsg("absenMsg", "Kamu sudah absen " + jenis + " hari ini pukul " + fmtTime(already.time) + " WIB.", "err");
+    const done = alreadyToday();
+    if (done) {
+      showMsg("absenMsg", "Kamu sudah absen hari ini pukul " + fmtTime(done.time) + " WIB.", "err");
+      renderAll();
       return;
     }
     const wib = wibNow();
     const minutes = wib.getHours() * 60 + wib.getMinutes();
-    let status;
-    if (jenis === "masuk") status = minutes > 8 * 60 ? "Telat" : "Tepat waktu";
-    else status = minutes < 16 * 60 ? "Pulang cepat" : "Pulang";
-    // Foto: coba unggah ke bucket Storage "selfie"; bila gagal, simpan foto
-    // terkompresi (data URL) di kolom photo_url sebagai fallback.
+    const status = minutes > 8 * 60 ? "Telat" : "Tepat waktu";
     let photoUrl = photoData;
     try {
       const blob = await (await fetch(photoData)).blob();
@@ -529,13 +579,13 @@ $("btnSubmitAbsen").addEventListener("click", async () => {
         body: blob
       });
       if (up.ok) photoUrl = SUPABASE_URL + "/storage/v1/object/public/selfie/" + path;
-    } catch (e) { /* fallback data URL */ }
+    } catch (e) { /* fallback: foto terkompresi di kolom photo_url */ }
     const emp = db.users.find(u => u.username === me.username);
     const rows = await api("/rest/v1/attendance", {
       method: "POST",
       body: JSON.stringify({
         employee_id: emp ? emp.id : null, username: me.username, name: me.name,
-        kind: jenis, lat: gps.lat, lng: gps.lng, distance_m: gps.distance,
+        kind: "masuk", lat: gps.lat, lng: gps.lng, distance_m: gps.distance,
         accuracy_m: gps.accuracy ? Math.round(gps.accuracy) : null,
         status: status, photo_url: photoUrl,
         note: gps.test ? "mode tes lokasi (contoh)" : null
@@ -543,7 +593,7 @@ $("btnSubmitAbsen").addEventListener("click", async () => {
     });
     const saved = Array.isArray(rows) && rows[0] ? rows[0] : null;
     photoData = ""; $("photoPreview").style.display = "none";
-    showMsg("absenMsg", "Absen " + jenis + " tersimpan di server pukul " +
+    showMsg("absenMsg", "Absen tersimpan di server pukul " +
       fmtTime(saved ? saved.created_at : new Date().toISOString()) +
       " WIB — status: " + status + (gps.test ? " (mode tes lokasi)" : "") + ".", "ok");
     await refreshData();
@@ -581,120 +631,259 @@ function leaveBadge(status) {
   const cls = status === "Disetujui" ? "st-ok" : status === "Ditolak" ? "st-late" : "st-pending";
   return '<span class="status ' + cls + '">' + esc(status) + "</span>";
 }
-
-/* ---------- Render ---------- */
 function statusBadge(status) {
-  const cls = status === "Tepat waktu" || status === "Pulang" ? "st-ok"
-    : status === "Telat" || status === "Pulang cepat" ? "st-late" : "st-leave";
+  const cls = status === "Tepat waktu" ? "st-ok"
+    : status === "Telat" ? "st-late"
+    : status === "Belum absen" ? "st-none" : "st-leave";
   return '<span class="status ' + cls + '">' + esc(status) + "</span>";
 }
-function renderMyHistory() {
+function leaveOn(username, date, onlyApproved) {
+  return db.leaves.find(l => l.username === username && l.start <= date && date <= l.end &&
+    (!onlyApproved || l.status === "Disetujui"));
+}
+
+/* ---------- Render karyawan ---------- */
+function renderEmployee() {
+  const done = alreadyToday();
+  const box = $("alreadyBox");
+  if (done) {
+    box.style.display = "block";
+    box.textContent = "Kamu sudah absen hari ini pukul " + fmtTime(done.time) +
+      " WIB — status: " + done.status + ". Absen cukup satu kali per hari.";
+  } else {
+    box.style.display = "none";
+  }
   const rows = db.attendance.filter(a => a.username === me.username)
     .sort((a, b) => b.time.localeCompare(a.time)).slice(0, 30);
   $("myHistory").innerHTML =
-    "<tr><th>Tanggal</th><th>Jenis</th><th>Jam (WIB)</th><th>Status</th><th>Jarak</th><th>Foto</th></tr>" +
+    "<tr><th>Tanggal</th><th>Jam Absen (WIB)</th><th>Status</th><th>Jarak</th><th>Foto</th></tr>" +
     (rows.length ? rows.map(a =>
-      "<tr><td>" + esc(a.date) + "</td><td>" + esc(a.type) + "</td><td>" + fmtTime(a.time) + "</td><td>" +
+      "<tr><td>" + esc(a.date) + "</td><td>" + fmtTime(a.time) + "</td><td>" +
       statusBadge(a.status) + "</td><td>" + a.distance + " m" + (a.test ? " (tes)" : "") + "</td>" +
       '<td><img class="thumb" src="' + a.photo + '" alt="foto" onclick="window.open(this.src)"></td></tr>'
-    ).join("") : '<tr><td colspan="6" class="muted">Belum ada riwayat absen.</td></tr>');
-}
-function renderMyLeaves() {
-  const rows = db.leaves.filter(l => l.username === me.username)
-    .sort((a, b) => b.id - a.id);
+    ).join("") : '<tr><td colspan="5" class="muted">Belum ada riwayat absen.</td></tr>');
+  const leaves = db.leaves.filter(l => l.username === me.username);
   $("myLeaves").innerHTML =
     "<tr><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Status</th></tr>" +
-    (rows.length ? rows.map(l =>
+    (leaves.length ? leaves.map(l =>
       "<tr><td>" + esc(l.type) + "</td><td>" + esc(l.start) + " s.d. " + esc(l.end) + "</td><td>" +
       esc(l.reason || "-") + "</td><td>" + leaveBadge(l.status) + "</td></tr>"
     ).join("") : '<tr><td colspan="4" class="muted">Belum ada pengajuan.</td></tr>');
+  updateSubmitState();
 }
-function leaveOn(username, date) {
-  return db.leaves.find(l => l.username === username && l.status === "Disetujui" && l.start <= date && date <= l.end);
-}
-function renderRekap() {
-  const date = $("rekapDate").value || dateKey(wibNow());
-  let hadir = 0, tidak = 0;
-  const rows = employees().map(emp => {
-    const masuk = db.attendance.find(a => a.username === emp.username && a.date === date && a.type === "masuk");
-    const pulang = db.attendance.find(a => a.username === emp.username && a.date === date && a.type === "pulang");
-    const leave = leaveOn(emp.username, date);
-    let statusCell;
-    if (masuk) { hadir++; statusCell = statusBadge(masuk.status); }
-    else if (leave) { tidak++; statusCell = '<span class="status st-leave">' + esc(leave.type) + "</span>"; }
-    else { tidak++; statusCell = '<span class="status st-none">Belum absen</span>'; }
-    const photo = masuk ? '<img class="thumb" src="' + masuk.photo + '" alt="foto" onclick="window.open(this.src)">' : "-";
-    return "<tr><td>" + esc(emp.name) + "</td><td>" + statusCell + "</td><td>" +
-      (masuk ? fmtTime(masuk.time) : "-") + "</td><td>" + (pulang ? fmtTime(pulang.time) : "-") +
-      "</td><td>" + (masuk ? masuk.distance + " m" + (masuk.test ? " (tes)" : "") : "-") + "</td><td>" + photo + "</td></tr>";
+
+/* ---------- Render admin ---------- */
+function adminRowsFor(date) {
+  return employees().map(emp => {
+    const att = db.attendance.find(a => a.username === emp.username && a.date === date);
+    const leave = leaveOn(emp.username, date, true);
+    let status, ket = "-";
+    if (att) {
+      status = att.status;
+      if (att.test) ket = "Mode tes lokasi (contoh)";
+    } else if (leave) {
+      status = leave.type;
+      ket = leave.reason || "-";
+    } else {
+      status = "Belum absen";
+    }
+    return { emp, att, leave, status, ket };
   });
-  $("rekapSummary").textContent = "Tanggal " + date + ": hadir " + hadir + " orang, tidak hadir/belum absen " + tidak + " orang, total karyawan " + employees().length + ".";
-  $("rekapTable").innerHTML =
-    "<tr><th>Karyawan</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Jarak</th><th>Foto</th></tr>" + rows.join("");
-}
-function renderMonth() {
-  const month = $("monthPick").value || dateKey(wibNow()).slice(0, 7);
-  const rows = employees().map(emp => {
-    const mine = db.attendance.filter(a => a.username === emp.username && a.date.startsWith(month));
-    const masuk = mine.filter(a => a.type === "masuk");
-    const telat = masuk.filter(a => a.status === "Telat").length;
-    const pulangCepat = mine.filter(a => a.status === "Pulang cepat").length;
-    const leaveDays = db.leaves.filter(l => l.username === emp.username && l.status === "Disetujui" &&
-      (l.start.startsWith(month) || l.end.startsWith(month))).length;
-    return "<tr><td>" + esc(emp.name) + "</td><td>" + masuk.length + "</td><td>" + telat +
-      "</td><td>" + pulangCepat + "</td><td>" + leaveDays + "</td></tr>";
-  });
-  $("monthTable").innerHTML =
-    "<tr><th>Karyawan</th><th>Hari Hadir</th><th>Telat</th><th>Pulang Cepat</th><th>Pengajuan Disetujui</th></tr>" + rows.join("");
 }
 function renderAdmin() {
-  if (me.role !== "admin") return;
-  const rows = [...db.leaves].sort((a, b) => b.id - a.id);
+  const date = $("adminDate").value || todayKey();
+  const q = ($("adminSearch").value || "").trim().toLowerCase();
+  const all = adminRowsFor(date);
+  $("sumTotal").textContent = all.length;
+  $("sumPresent").textContent = all.filter(r => r.att).length;
+  $("sumAbsent").textContent = all.filter(r => !r.att).length;
+  $("sumLate").textContent = all.filter(r => r.att && r.att.status === "Telat").length;
+  const rows = all.filter(r => !q || r.emp.name.toLowerCase().includes(q) ||
+    r.emp.username.toLowerCase().includes(q));
+  $("adminTable").innerHTML =
+    "<tr><th>Foto</th><th>Nama Karyawan</th><th>Jam Absen (WIB)</th><th>Status</th><th>Jarak</th><th>Keterangan</th></tr>" +
+    (rows.length ? rows.map(r =>
+      "<tr><td>" + (r.att && r.att.photo
+        ? '<img class="thumb" src="' + r.att.photo + '" alt="foto" onclick="window.open(this.src)">' : "-") +
+      "</td><td>" + esc(r.emp.name) + ' <span class="muted">(' + esc(r.emp.username) + ")</span></td><td>" +
+      (r.att ? fmtTime(r.att.time) : "-") + "</td><td>" + statusBadge(r.status) + "</td><td>" +
+      (r.att ? r.att.distance + " m" : "-") + "</td><td>" + esc(r.ket) + "</td></tr>"
+    ).join("") : '<tr><td colspan="6" class="muted">Tidak ada karyawan yang cocok. Tambahkan karyawan di bagian Kelola Karyawan.</td></tr>');
+
+  const leaves = [...db.leaves];
   $("adminLeaves").innerHTML =
     "<tr><th>Karyawan</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr>" +
-    (rows.length ? rows.map(l =>
-      "<tr><td>" + esc(userName(l.username)) + "</td><td>" + esc(l.type) + "</td><td>" +
+    (leaves.length ? leaves.map(l =>
+      "<tr><td>" + esc(l.name) + "</td><td>" + esc(l.type) + "</td><td>" +
       esc(l.start) + " s.d. " + esc(l.end) + "</td><td>" + esc(l.reason || "-") + "</td><td>" +
       leaveBadge(l.status) + "</td><td>" +
       (l.status === "Menunggu"
         ? '<button class="small" data-approve="' + l.id + '">Setujui</button> <button class="small danger" data-reject="' + l.id + '">Tolak</button>'
         : "-") + "</td></tr>"
     ).join("") : '<tr><td colspan="6" class="muted">Belum ada pengajuan.</td></tr>');
+
   $("empTable").innerHTML =
     "<tr><th>Nama</th><th>Username</th><th>Peran</th><th>Aksi</th></tr>" +
     db.users.map(u =>
       "<tr><td>" + esc(u.name) + "</td><td>" + esc(u.username) + "</td><td>" + esc(u.role) + "</td><td>" +
-      (u.username === me.username ? "-" : '<button class="small danger" data-del-emp="' + esc(u.username) + '">Hapus</button>') +
+      (u.role === "admin" ? "-" : '<button class="small danger" data-del-emp="' + esc(u.username) + '">Hapus</button>') +
       "</td></tr>"
     ).join("");
 }
 function renderAll() {
   if (!me) return;
-  renderMyHistory(); renderMyLeaves(); renderRekap(); renderMonth(); renderAdmin();
+  if (me.role === "admin") renderAdmin();
+  else renderEmployee();
 }
 function refreshThenRender() { refreshData().then(renderAll).catch(function(){ renderAll(); }); }
-$("btnRekap").addEventListener("click", refreshThenRender);
-$("rekapDate").addEventListener("change", refreshThenRender);
-$("btnMonth").addEventListener("click", refreshThenRender);
-$("monthPick").addEventListener("change", refreshThenRender);
+$("btnAdminShow").addEventListener("click", refreshThenRender);
+$("adminDate").addEventListener("change", refreshThenRender);
+$("adminSearch").addEventListener("input", () => { if (me && me.role === "admin") renderAdmin(); });
+$("btnReload").addEventListener("click", refreshThenRender);
 
-/* ---------- CSV ---------- */
-$("btnCsv").addEventListener("click", () => {
-  const month = $("monthPick").value || dateKey(wibNow()).slice(0, 7);
-  const rows = [["Tanggal","Nama","Username","Jenis","Jam WIB","Status","Jarak meter","Latitude","Longitude","Mode Tes"]];
-  db.attendance.filter(a => a.date.startsWith(month))
-    .sort((a, b) => a.time.localeCompare(b.time))
-    .forEach(a => rows.push([a.date, userName(a.username), a.username, a.type, fmtTime(a.time),
-      a.status, a.distance, a.lat, a.lng, a.test ? "ya" : "tidak"]));
-  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+/* ---------- Laporan harian / mingguan / bulanan ---------- */
+function addDaysKey(key, n) {
+  const [y, m, d] = key.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + n));
+  return dt.toISOString().slice(0, 10);
+}
+function reportRange() {
+  const period = $("reportPeriod").value;
+  let start, end, label;
+  if (period === "bulanan") {
+    const month = $("reportMonth").value || todayKey().slice(0, 7);
+    const [y, m] = month.split("-").map(Number);
+    start = month + "-01";
+    end = month + "-" + String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0");
+    label = "Bulanan — " + new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("id-ID",
+      { timeZone: "UTC", month: "long", year: "numeric" });
+  } else if (period === "mingguan") {
+    const base = $("reportDate").value || todayKey();
+    const [y, m, d] = base.split("-").map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Minggu
+    start = addDaysKey(base, -((dow + 6) % 7));               // Senin
+    end = addDaysKey(start, 6);                               // Minggu
+    label = "Mingguan — " + fmtDateID(start) + " s.d. " + fmtDateID(end);
+  } else {
+    start = end = $("reportDate").value || todayKey();
+    label = "Harian — " + fmtDateID(start);
+  }
+  const today = todayKey();
+  if (start <= today && end > today) end = today;
+  return { period, start, end, label };
+}
+function buildReportRows(range) {
+  const rows = [];
+  for (let date = range.start; date <= range.end; date = addDaysKey(date, 1)) {
+    employees().forEach(emp => {
+      const att = db.attendance.find(a => a.username === emp.username && a.date === date);
+      const leave = leaveOn(emp.username, date, true);
+      let status, ket = "-";
+      if (att) { status = att.status; if (att.test) ket = "Mode tes lokasi (contoh)"; }
+      else if (leave) { status = leave.type; ket = leave.reason || "-"; }
+      else status = "Belum absen";
+      rows.push({
+        tanggal: date, nama: emp.name, username: emp.username,
+        jam: att ? fmtTime(att.time) : "-", status: status,
+        jarak: att ? att.distance + " m" : "-", keterangan: ket
+      });
+    });
+  }
+  return rows;
+}
+function reportTableHtml(range, rows) {
+  const head = "<tr><th>No</th><th>Tanggal</th><th>Nama Karyawan</th><th>Username</th>" +
+    "<th>Jam Absen (WIB)</th><th>Status</th><th>Jarak</th><th>Keterangan</th></tr>";
+  const body = rows.map((r, i) =>
+    "<tr><td>" + (i + 1) + "</td><td>" + esc(r.tanggal) + "</td><td>" + esc(r.nama) +
+    "</td><td>" + esc(r.username) + "</td><td>" + esc(r.jam) + "</td><td>" + esc(r.status) +
+    "</td><td>" + esc(r.jarak) + "</td><td>" + esc(r.keterangan) + "</td></tr>").join("");
+  const hadir = rows.filter(r => r.jam !== "-").length;
+  const telat = rows.filter(r => r.status === "Telat").length;
+  return "<h1>Laporan Absensi PT BIQTN</h1>" +
+    "<p>PT. Babul Ikhlas Quantum Tech Nusantara</p>" +
+    "<p>Periode: " + esc(range.label) + "</p>" +
+    "<p>Total baris: " + rows.length + " &middot; Hadir: " + hadir + " &middot; Telat: " + telat + "</p>" +
+    '<table border="1" cellspacing="0" cellpadding="6">' + head + body + "</table>";
+}
+function reportDocument(range, rows, forPrint) {
+  return "<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'>" +
+    "<title>Laporan Absensi PT BIQTN — " + esc(range.label) + "</title>" +
+    "<style>body{font-family:Calibri,Arial,sans-serif;color:#1c2733;margin:24px}" +
+    "h1{font-size:18px;color:#14532d;margin:0 0 4px}p{margin:2px 0;font-size:13px}" +
+    "table{border-collapse:collapse;width:100%;margin-top:14px;font-size:12px}" +
+    "th{background:#dcfce7;color:#14532d;text-align:left}th,td{border:1px solid #94a3b8;padding:6px}" +
+    (forPrint ? "@media print{button{display:none}}" : "") +
+    "</style></head><body>" +
+    (forPrint ? "<button onclick='window.print()' style='padding:10px 18px;font-size:15px;margin-bottom:14px'>Cetak / Simpan PDF</button>" : "") +
+    reportTableHtml(range, rows) +
+    "</body></html>";
+}
+function downloadBlob(content, filename, type) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
-  a.download = "laporan-absensi-" + month + ".csv";
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + content], { type: type }));
+  a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(a.href);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function prepareReport() {
+  await refreshData();
+  renderAll();
+  const range = reportRange();
+  const rows = buildReportRows(range);
+  if (!employees().length) {
+    showMsg("reportMsg", "Belum ada karyawan. Tambahkan karyawan dulu di bagian Kelola Karyawan.", "err");
+    return null;
+  }
+  return { range, rows };
+}
+$("reportPeriod").addEventListener("change", () => {
+  const bulanan = $("reportPeriod").value === "bulanan";
+  $("reportMonthWrap").classList.toggle("hidden", !bulanan);
+  $("reportDateWrap").classList.toggle("hidden", bulanan);
+});
+$("btnReportExcel").addEventListener("click", async () => {
+  try {
+    const r = await prepareReport(); if (!r) return;
+    downloadBlob(reportDocument(r.range, r.rows, false),
+      "laporan-absensi-" + r.range.period + "-" + r.range.start + ".xls",
+      "application/vnd.ms-excel");
+    showMsg("reportMsg", "Laporan Excel (" + r.range.label + ") diunduh, " + r.rows.length + " baris.", "ok");
+  } catch (e) { showMsg("reportMsg", "Gagal membuat laporan: " + e.message, "err"); }
+});
+$("btnReportWord").addEventListener("click", async () => {
+  try {
+    const r = await prepareReport(); if (!r) return;
+    downloadBlob(reportDocument(r.range, r.rows, false),
+      "laporan-absensi-" + r.range.period + "-" + r.range.start + ".doc",
+      "application/msword");
+    showMsg("reportMsg", "Laporan Word (" + r.range.label + ") diunduh, " + r.rows.length + " baris.", "ok");
+  } catch (e) { showMsg("reportMsg", "Gagal membuat laporan: " + e.message, "err"); }
+});
+$("btnReportPdf").addEventListener("click", async () => {
+  const win = window.open("", "_blank");
+  try {
+    const r = await prepareReport();
+    if (!r) { if (win) win.close(); return; }
+    if (!win) {
+      showMsg("reportMsg", "Browser memblokir jendela cetak. Izinkan pop-up untuk website ini, lalu coba lagi.", "err");
+      return;
+    }
+    win.document.open();
+    win.document.write(reportDocument(r.range, r.rows, true));
+    win.document.close();
+    win.focus();
+    setTimeout(() => { try { win.print(); } catch (e) {} }, 400);
+    showMsg("reportMsg", "Laporan (" + r.range.label + ") dibuka di tab baru — pilih Simpan sebagai PDF pada dialog cetak.", "ok");
+  } catch (e) {
+    if (win) win.close();
+    showMsg("reportMsg", "Gagal membuat laporan: " + e.message, "err");
+  }
 });
 
-/* ---------- Admin actions ---------- */
+/* ---------- Aksi admin ---------- */
 document.addEventListener("click", async e => {
   const approve = e.target.closest("[data-approve]");
   const reject = e.target.closest("[data-reject]");
@@ -710,7 +899,7 @@ document.addEventListener("click", async e => {
     }
     if (del) {
       const username = del.dataset.delEmp;
-      if (confirm("Hapus karyawan " + userName(username) + " dari server?")) {
+      if (confirm("Hapus karyawan " + userName(username) + " dari server? Akunnya tidak bisa login lagi.")) {
         await api("/rest/v1/employees?username=eq." + encodeURIComponent(username), { method: "DELETE" });
         await refreshData(); renderAll();
       }
@@ -724,39 +913,51 @@ $("btnAddEmp").addEventListener("click", async () => {
   const username = $("newUser").value.trim().toLowerCase();
   const password = $("newPass").value;
   if (!name || !username || !password) { showMsg("empMsg", "Nama, username, dan password wajib diisi.", "err"); return; }
+  if (!/^[a-z0-9._-]+$/.test(username)) { showMsg("empMsg", "Username hanya boleh huruf kecil, angka, titik, garis bawah, atau strip.", "err"); return; }
+  if (password.length < 4) { showMsg("empMsg", "Password minimal 4 karakter.", "err"); return; }
   if (db.users.find(u => u.username === username)) { showMsg("empMsg", "Username sudah dipakai.", "err"); return; }
+  $("btnAddEmp").disabled = true;
   try {
+    const hash = await sha256Hex(password);
     await api("/rest/v1/employees", {
       method: "POST",
-      body: JSON.stringify({ username: username, name: name, role: "employee", active: true })
+      body: JSON.stringify({ username: username, name: name, role: "employee", active: true, password_hash: hash })
     });
-    let passCache = {};
-    try { passCache = JSON.parse(localStorage.getItem(PASS_KEY) || "{}"); } catch (e) {}
-    passCache[username] = password;
-    try { localStorage.setItem(PASS_KEY, JSON.stringify(passCache)); } catch (e) {}
     $("newName").value = $("newUser").value = $("newPass").value = "";
-    showMsg("empMsg", "Karyawan " + name + " ditambahkan ke server. Password awalnya berlaku di perangkat ini; dari perangkat lain pakai password " + username + "123 (akun masih demo).", "ok");
+    showMsg("empMsg", "Karyawan " + name + " ditambahkan. Ia bisa login dengan username " + username +
+      " dan password yang kamu buat tadi.", "ok");
     await refreshData(); renderAll();
   } catch (e) {
     showMsg("empMsg", "Gagal menambah karyawan: " + e.message, "err");
+  } finally {
+    $("btnAddEmp").disabled = false;
   }
 });
 $("logoInput").addEventListener("change", e => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => { db.logo = reader.result; saveDB(); applyLogo(); };
+  reader.onload = () => {
+    db.logo = reader.result;
+    try { localStorage.setItem(LOGO_KEY, db.logo); } catch (err) {}
+    applyLogo();
+  };
   reader.readAsDataURL(file);
-});
-$("btnReset").addEventListener("click", async () => {
-  try { await refreshData(); renderAll(); alert("Data terbaru dari server sudah dimuat."); }
-  catch (e) { alert("Gagal memuat data: " + e.message); }
 });
 
 /* ---------- Mulai ---------- */
 applyLogo();
-updateSubmitState();
-refreshData().then(function(){ if (me) enterApp(); }).catch(function(){ if (me) enterApp(); });
+(async function init() {
+  if (!me) return;
+  if (me.role === "admin") { enterApp(); return; }
+  try {
+    await refreshData();
+    if (db.users.find(u => u.username === me.username)) enterApp();
+    else { me = null; localStorage.removeItem(SESSION_KEY); }
+  } catch (e) {
+    showMsg("loginMsg", "Gagal memuat data dari server: " + e.message, "err");
+  }
+})();
 </script>
 </body>
 </html>
