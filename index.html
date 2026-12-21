@@ -65,7 +65,7 @@
 </header>
 
 <main>
-  <div class="demo-note"><strong>Ini contoh bentuk website.</strong> Data demo tersimpan di perangkat/browser ini saja (localStorage), belum terhubung ke database server. Versi asli nanti memakai database online agar data semua karyawan terkumpul di satu tempat.</div>
+  <div class="demo-note"><strong>Terhubung ke database online Supabase.</strong> Absen, cuti/izin/sakit, dan rekap sekarang terpusat di server — absen dari HP karyawan langsung muncul di rekap admin. Akunnya masih akun demo, jadi belum untuk data karyawan asli yang sensitif.</div>
 
   <!-- LOGIN -->
   <section id="loginView" class="card" style="max-width:440px;margin:24px auto">
@@ -215,8 +215,9 @@
         <input type="file" id="logoInput" accept="image/*" style="margin-top:10px">
       </div>
       <div class="card">
-        <h2>Data Demo</h2>
-        <button class="danger" id="btnReset">Reset Semua Data Demo</button>
+        <h2>Data Server</h2>
+        <p class="muted">Data absensi tersimpan terpusat di Supabase. Tombol ini memuat ulang data terbaru dari server.</p>
+        <button class="secondary" id="btnReset" style="margin-top:10px">Muat Ulang Data dari Server</button>
       </div>
     </div>
   </section>
@@ -224,36 +225,79 @@
 <script>
 "use strict";
 const OFFICE = { lat: 0.4789727273873235, lng: 101.40861254910422, radius: 25 };
-const DB_KEY = "absensiDemoDB_v1";
+const SUPABASE_URL = "https://zonywgvfhkwkaqtfmqyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_viii2E3u7GOKBWu8dcYAQQ_O_Naoxur";
 const SESSION_KEY = "absensiDemoSession_v1";
+const LOGO_KEY = "absensiLogoCache_v1";
+const PASS_KEY = "absensiDemoPassCache_v1";
+const DEMO_PASSWORDS = { admin: "admin123", budi: "budi123", sari: "sari123", andi: "andi123" };
 
 function seedDB() {
   return {
     users: [
-      { username: "admin", password: "admin123", name: "Admin", role: "admin" },
-      { username: "budi", password: "budi123", name: "Budi Santoso", role: "karyawan" },
-      { username: "sari", password: "sari123", name: "Sari Dewi", role: "karyawan" },
-      { username: "andi", password: "andi123", name: "Andi Pratama", role: "karyawan" }
+      { id: null, username: "admin", name: "Admin", role: "admin" },
+      { id: null, username: "budi", name: "Budi", role: "karyawan" },
+      { id: null, username: "sari", name: "Sari", role: "karyawan" },
+      { id: null, username: "andi", name: "Andi", role: "karyawan" }
     ],
     attendance: [],
     leaves: [],
     logo: ""
   };
 }
-function loadDB() {
-  try {
-    const raw = localStorage.getItem(DB_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  const db = seedDB();
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
+let db = seedDB();
+try { db.logo = localStorage.getItem(LOGO_KEY) || ""; } catch (e) {}
+function saveDB() { try { localStorage.setItem(LOGO_KEY, db.logo || ""); } catch (e) {} }
+
+async function api(path, opts) {
+  opts = opts || {};
+  const res = await fetch(SUPABASE_URL + path, {
+    method: opts.method || "GET",
+    headers: Object.assign({
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    }, opts.headers || {}),
+    body: opts.body
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) throw new Error((data && (data.message || data.hint)) || ("HTTP " + res.status));
+  return data;
+}
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function wibDateKey(iso) {
+  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+}
+async function refreshData() {
+  const [emps, atts, leaves] = await Promise.all([
+    api("/rest/v1/employees?select=*&order=created_at.asc"),
+    api("/rest/v1/attendance?select=*&order=created_at.desc&limit=1000"),
+    api("/rest/v1/leave_requests?select=*&order=created_at.desc&limit=500")
+  ]);
+  if (Array.isArray(emps) && emps.length) {
+    db.users = emps.filter(e => e.active !== false).map(e => ({
+      id: e.id, username: e.username, name: e.name,
+      role: e.role === "admin" ? "admin" : "karyawan"
+    }));
+  }
+  db.attendance = (atts || []).map(a => ({
+    id: a.id, username: a.username, date: wibDateKey(a.created_at), type: a.kind,
+    time: a.created_at, lat: a.lat, lng: a.lng, distance: Math.round(a.distance_m || 0),
+    accuracy: a.accuracy_m, test: !!(a.note && a.note.indexOf("mode tes") >= 0),
+    photo: a.photo_url || "", status: a.status || ""
+  }));
+  db.leaves = (leaves || []).map(l => ({
+    id: l.id, username: l.username, type: cap(l.kind), start: l.start_date,
+    end: l.end_date, reason: l.reason || "", status: cap(l.status)
+  }));
   return db;
 }
-let db = loadDB();
-function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 let me = null;
 try { me = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { me = null; }
-if (me && !db.users.find(u => u.username === me.username)) me = null;
+
 
 const $ = id => document.getElementById(id);
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -304,7 +348,10 @@ $("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin
 function doLogin() {
   const u = $("loginUser").value.trim().toLowerCase();
   const p = $("loginPass").value;
-  const found = db.users.find(x => x.username === u && x.password === p);
+  let passCache = {};
+  try { passCache = JSON.parse(localStorage.getItem(PASS_KEY) || "{}"); } catch (e) {}
+  const found = db.users.find(x => x.username === u &&
+    (DEMO_PASSWORDS[u] === p || passCache[u] === p || p === u + "123"));
   if (!found) { showMsg("loginMsg", "Username atau password salah. Coba akun demo di bawah.", "err"); return; }
   me = { username: found.username, name: found.name, role: found.role };
   localStorage.setItem(SESSION_KEY, JSON.stringify(me));
@@ -327,6 +374,8 @@ function enterApp() {
   $("monthPick").value = today.slice(0, 7);
   $("leaveStart").value = today; $("leaveEnd").value = today;
   renderAll();
+  refreshData().then(renderAll).catch(e =>
+    showMsg("absenMsg", "Gagal memuat data dari server: " + e.message, "err"));
   startGpsWatch();
 }
 
@@ -338,6 +387,7 @@ $("tabs").addEventListener("click", e => {
   ["absen","cuti","rekap","bulanan","admin"].forEach(t =>
     $("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
   renderAll();
+  refreshData().then(renderAll).catch(function(){});
 });
 
 /* ---------- Absen ---------- */
@@ -445,48 +495,87 @@ $("btnSnap").addEventListener("click", () => {
   stopCamera();
   showMsg("absenMsg", "Foto wajah terambil. Lanjut tekan Simpan Absen.", "ok");
 });
-$("btnSubmitAbsen").addEventListener("click", () => {
+$("btnSubmitAbsen").addEventListener("click", async () => {
   if (!gps) { showMsg("absenMsg", "GPS belum aktif. Aktifkan izin lokasi dan tunggu jarak ke kantor tampil (langkah 2).", "err"); return; }
   if (!gps.test && gps.distance > OFFICE.radius) {
     showMsg("absenMsg", "Absen ditolak: jarakmu " + gps.distance + " m dari kantor. Absen hanya bisa bila berada dalam 25 m dari titik kantor.", "err");
     return;
   }
   if (!photoData) { showMsg("absenMsg", "Ambil foto wajah dari kamera langsung dulu (langkah 3). Foto dari galeri tidak diterima.", "err"); return; }
-  const now = new Date();
-  const wib = wibNow();
-  const today = dateKey(wib);
-  const already = db.attendance.find(a => a.username === me.username && a.date === today && a.type === jenis);
-  if (already) {
-    showMsg("absenMsg", "Kamu sudah absen " + jenis + " hari ini pukul " + fmtTime(already.time) + " WIB.", "err");
-    return;
+  const btn = $("btnSubmitAbsen");
+  btn.disabled = true;
+  try {
+    await refreshData();
+    const today = dateKey(wibNow());
+    const already = db.attendance.find(a => a.username === me.username && a.date === today && a.type === jenis);
+    if (already) {
+      showMsg("absenMsg", "Kamu sudah absen " + jenis + " hari ini pukul " + fmtTime(already.time) + " WIB.", "err");
+      return;
+    }
+    const wib = wibNow();
+    const minutes = wib.getHours() * 60 + wib.getMinutes();
+    let status;
+    if (jenis === "masuk") status = minutes > 8 * 60 ? "Telat" : "Tepat waktu";
+    else status = minutes < 16 * 60 ? "Pulang cepat" : "Pulang";
+    // Foto: coba unggah ke bucket Storage "selfie"; bila gagal, simpan foto
+    // terkompresi (data URL) di kolom photo_url sebagai fallback.
+    let photoUrl = photoData;
+    try {
+      const blob = await (await fetch(photoData)).blob();
+      const path = me.username + "-" + Date.now() + ".jpg";
+      const up = await fetch(SUPABASE_URL + "/storage/v1/object/selfie/" + path, {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "image/jpeg" },
+        body: blob
+      });
+      if (up.ok) photoUrl = SUPABASE_URL + "/storage/v1/object/public/selfie/" + path;
+    } catch (e) { /* fallback data URL */ }
+    const emp = db.users.find(u => u.username === me.username);
+    const rows = await api("/rest/v1/attendance", {
+      method: "POST",
+      body: JSON.stringify({
+        employee_id: emp ? emp.id : null, username: me.username, name: me.name,
+        kind: jenis, lat: gps.lat, lng: gps.lng, distance_m: gps.distance,
+        accuracy_m: gps.accuracy ? Math.round(gps.accuracy) : null,
+        status: status, photo_url: photoUrl,
+        note: gps.test ? "mode tes lokasi (contoh)" : null
+      })
+    });
+    const saved = Array.isArray(rows) && rows[0] ? rows[0] : null;
+    photoData = ""; $("photoPreview").style.display = "none";
+    showMsg("absenMsg", "Absen " + jenis + " tersimpan di server pukul " +
+      fmtTime(saved ? saved.created_at : new Date().toISOString()) +
+      " WIB — status: " + status + (gps.test ? " (mode tes lokasi)" : "") + ".", "ok");
+    await refreshData();
+    renderAll();
+  } catch (e) {
+    showMsg("absenMsg", "Gagal menyimpan absen ke server: " + e.message + ". Coba lagi.", "err");
+  } finally {
+    updateSubmitState();
   }
-  const minutes = wib.getHours() * 60 + wib.getMinutes();
-  let status;
-  if (jenis === "masuk") status = minutes > 8 * 60 ? "Telat" : "Tepat waktu";
-  else status = minutes < 16 * 60 ? "Pulang cepat" : "Pulang";
-  db.attendance.push({
-    id: Date.now(), username: me.username, date: today, type: jenis,
-    time: now.toISOString(), lat: gps.lat, lng: gps.lng,
-    distance: gps.distance, test: !!gps.test, photo: photoData, status
-  });
-  saveDB();
-  photoData = ""; $("photoPreview").style.display = "none";
-  showMsg("absenMsg", "Absen " + jenis + " tersimpan pukul " + fmtTime(now.toISOString()) + " WIB — status: " + status + (gps.test ? " (mode tes lokasi)" : "") + ".", "ok");
-  renderAll();
 });
 
 /* ---------- Cuti / izin / sakit ---------- */
-$("btnLeave").addEventListener("click", () => {
+$("btnLeave").addEventListener("click", async () => {
   const start = $("leaveStart").value, end = $("leaveEnd").value;
   if (!start || !end || end < start) { showMsg("leaveMsg", "Tanggal tidak valid.", "err"); return; }
-  db.leaves.push({
-    id: Date.now(), username: me.username, type: $("leaveType").value,
-    start, end, reason: $("leaveReason").value.trim(), status: "Menunggu"
-  });
-  saveDB();
-  $("leaveReason").value = "";
-  showMsg("leaveMsg", "Pengajuan terkirim, menunggu persetujuan admin.", "ok");
-  renderAll();
+  try {
+    const emp = db.users.find(u => u.username === me.username);
+    await api("/rest/v1/leave_requests", {
+      method: "POST",
+      body: JSON.stringify({
+        employee_id: emp ? emp.id : null, username: me.username, name: me.name,
+        kind: $("leaveType").value.toLowerCase(), start_date: start, end_date: end,
+        reason: $("leaveReason").value.trim(), status: "menunggu"
+      })
+    });
+    $("leaveReason").value = "";
+    showMsg("leaveMsg", "Pengajuan terkirim ke server, menunggu persetujuan admin.", "ok");
+    await refreshData();
+    renderAll();
+  } catch (e) {
+    showMsg("leaveMsg", "Gagal mengirim pengajuan: " + e.message, "err");
+  }
 });
 function leaveBadge(status) {
   const cls = status === "Disetujui" ? "st-ok" : status === "Ditolak" ? "st-late" : "st-pending";
@@ -583,10 +672,11 @@ function renderAll() {
   if (!me) return;
   renderMyHistory(); renderMyLeaves(); renderRekap(); renderMonth(); renderAdmin();
 }
-$("btnRekap").addEventListener("click", renderRekap);
-$("rekapDate").addEventListener("change", renderRekap);
-$("btnMonth").addEventListener("click", renderMonth);
-$("monthPick").addEventListener("change", renderMonth);
+function refreshThenRender() { refreshData().then(renderAll).catch(function(){ renderAll(); }); }
+$("btnRekap").addEventListener("click", refreshThenRender);
+$("rekapDate").addEventListener("change", refreshThenRender);
+$("btnMonth").addEventListener("click", refreshThenRender);
+$("monthPick").addEventListener("change", refreshThenRender);
 
 /* ---------- CSV ---------- */
 $("btnCsv").addEventListener("click", () => {
@@ -605,34 +695,51 @@ $("btnCsv").addEventListener("click", () => {
 });
 
 /* ---------- Admin actions ---------- */
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const approve = e.target.closest("[data-approve]");
   const reject = e.target.closest("[data-reject]");
   const del = e.target.closest("[data-del-emp]");
-  if (approve || reject) {
-    const id = Number((approve || reject).dataset.approve || (approve || reject).dataset.reject);
-    const leave = db.leaves.find(l => l.id === id);
-    if (leave) { leave.status = approve ? "Disetujui" : "Ditolak"; saveDB(); renderAll(); }
-  }
-  if (del) {
-    const username = del.dataset.delEmp;
-    if (confirm("Hapus karyawan " + userName(username) + "?")) {
-      db.users = db.users.filter(u => u.username !== username);
-      saveDB(); renderAll();
+  try {
+    if (approve || reject) {
+      const id = (approve || reject).dataset.approve || (approve || reject).dataset.reject;
+      await api("/rest/v1/leave_requests?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        body: JSON.stringify({ status: approve ? "disetujui" : "ditolak" })
+      });
+      await refreshData(); renderAll();
     }
+    if (del) {
+      const username = del.dataset.delEmp;
+      if (confirm("Hapus karyawan " + userName(username) + " dari server?")) {
+        await api("/rest/v1/employees?username=eq." + encodeURIComponent(username), { method: "DELETE" });
+        await refreshData(); renderAll();
+      }
+    }
+  } catch (err) {
+    alert("Gagal: " + err.message);
   }
 });
-$("btnAddEmp").addEventListener("click", () => {
+$("btnAddEmp").addEventListener("click", async () => {
   const name = $("newName").value.trim();
   const username = $("newUser").value.trim().toLowerCase();
   const password = $("newPass").value;
   if (!name || !username || !password) { showMsg("empMsg", "Nama, username, dan password wajib diisi.", "err"); return; }
   if (db.users.find(u => u.username === username)) { showMsg("empMsg", "Username sudah dipakai.", "err"); return; }
-  db.users.push({ username, password, name, role: "karyawan" });
-  saveDB();
-  $("newName").value = $("newUser").value = $("newPass").value = "";
-  showMsg("empMsg", "Karyawan " + name + " ditambahkan.", "ok");
-  renderAll();
+  try {
+    await api("/rest/v1/employees", {
+      method: "POST",
+      body: JSON.stringify({ username: username, name: name, role: "employee", active: true })
+    });
+    let passCache = {};
+    try { passCache = JSON.parse(localStorage.getItem(PASS_KEY) || "{}"); } catch (e) {}
+    passCache[username] = password;
+    try { localStorage.setItem(PASS_KEY, JSON.stringify(passCache)); } catch (e) {}
+    $("newName").value = $("newUser").value = $("newPass").value = "";
+    showMsg("empMsg", "Karyawan " + name + " ditambahkan ke server. Password awalnya berlaku di perangkat ini; dari perangkat lain pakai password " + username + "123 (akun masih demo).", "ok");
+    await refreshData(); renderAll();
+  } catch (e) {
+    showMsg("empMsg", "Gagal menambah karyawan: " + e.message, "err");
+  }
 });
 $("logoInput").addEventListener("change", e => {
   const file = e.target.files[0];
@@ -641,17 +748,15 @@ $("logoInput").addEventListener("change", e => {
   reader.onload = () => { db.logo = reader.result; saveDB(); applyLogo(); };
   reader.readAsDataURL(file);
 });
-$("btnReset").addEventListener("click", () => {
-  if (!confirm("Reset semua data demo ke awal?")) return;
-  db = seedDB(); saveDB(); applyLogo();
-  me = null; localStorage.removeItem(SESSION_KEY);
-  location.reload();
+$("btnReset").addEventListener("click", async () => {
+  try { await refreshData(); renderAll(); alert("Data terbaru dari server sudah dimuat."); }
+  catch (e) { alert("Gagal memuat data: " + e.message); }
 });
 
 /* ---------- Mulai ---------- */
 applyLogo();
 updateSubmitState();
-if (me) enterApp();
+refreshData().then(function(){ if (me) enterApp(); }).catch(function(){ if (me) enterApp(); });
 </script>
 </body>
 </html>
